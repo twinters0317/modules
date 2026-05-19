@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Builders Insulation – Employee Training Portal</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f4f5f4; color: #1a1a1a; }
+
+  /* ── Top bar ── */
+  .topbar {
+    background: #1a3a2a;
+    color: #fff;
+    padding: 0 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 54px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+  }
+  .topbar-brand { display: flex; align-items: center; gap: 10px; }
+  .topbar-logo {
+    width: 32px; height: 32px;
+    background: #4caf80;
+    border-radius: 7px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px; font-weight: 700; color: #fff; letter-spacing: -0.5px;
+  }
+  .topbar-name { font-size: 15px; font-weight: 600; color: #fff; }
+  .topbar-sub { font-size: 11px; color: rgba(255,255,255,0.5); }
+  .topbar-nav { display: flex; gap: 24px; }
+  .topbar-nav a {
+    color: rgba(255,255,255,0.65);
+    font-size: 13px;
+    text-decoration: none;
+    cursor: pointer;
+    transition: color 0.15s;
+  }
+  .topbar-nav a:hover, .topbar-nav a.active { color: #fff; }
+  .topbar-user { display: flex; align-items: center; gap: 8px; }
+  .avatar {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: #4caf80;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 600; color: #fff;
+  }
+  .user-label { text-align: right; }
+  .user-label .name { font-size: 12px; color: #fff; }
+  .user-label .role { font-size: 11px; color: rgba(255,255,255,0.5); }
+
+  /* ── Hero ── */
+  .hero {
+    background: linear-gradient(135deg, #1a3a2a 0%, #0f2318 100%);
+    padding: 40px 32px 36px;
+    color: #fff;
+  }
+  .hero-inner { max-width: 960px; margin: 0 auto; }
+  .hero-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: #4caf80;
+    margin-bottom: 10px;
+    font-weight: 600;
+  }
+  .hero h1 { font-size: 28px; font-weight: 600; margin-bottom: 6px; }
+  .hero p { font-size: 14px; color: rgba(255,255,255,0.6); margin-bottom: 24px; max-width: 520px; }
+  .hero-stats { display: flex; gap: 16px; flex-wrap: wrap; }
+  .stat-pill {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 10px;
+    padding: 12px 20px;
+    min-width: 110px;
+  }
+  .stat-pill .num { font-size: 22px; font-weight: 600; color: #4caf80; }
+  .stat-pill .lbl { font-size: 11px; color: rgba(255,255,255,0.5); margin-top: 2px; }
+
+  /* ── Main layout ── */
+  .main { max-width: 960px; margin: 0 auto; padding: 28px 32px 48px; }
+
+  .section-title {
+    font-size: 11px;
+    font-weight: 600;
+    color: #6b7280;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    margin-bottom: 14px;
+    margin-top: 32px;
+  }
+
+  /* ── Alert ── */
+  .alert-bar {
+    background: #fff8e6;
+    border: 1px solid #e6c84a;
+    border-radius: 9px;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    color: #7a5c00;
+    margin-top: 4px;
+  }
+  .alert-dot { width: 8px; height: 8px; border-radius: 50%; background: #e6a817; flex-shrink: 0; }
+
+  /* ── Module grid ── */
+  .module-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  @media (max-width: 640px) { .module-grid { grid-template-columns: 1fr; } }
+
+  .module-card {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 20px 20px 16px 24px;
+    cursor: pointer;
+    transition: border-color 0.15s, box-shadow 0.15s;
+    position: relative;
+    overflow: hidden;
+  }
+  .module-card:hover { border-color: #9ca3af; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+  .module-card.selected { border-color: #1a3a2a; box-shadow: 0 0 0 2px rgba(26,58,42,0.15); }
+
+  .module-card-accent {
+    position: absolute; top: 0; left: 0;
+    width: 5px; height: 100%;
+    border-radius: 12px 0 0 12px;
+  }
+  .status-inprogress .module-card-accent { background: #f59e0b; }
+  .status-complete .module-card-accent { background: #4caf80; }
+  .status-locked .module-card-accent { background: #d1d5db; }
+
+  .module-num { font-size: 11px; color: #9ca3af; margin-bottom: 4px; font-weight: 500; }
+  .module-name { font-size: 15px; font-weight: 600; color: #1a1a1a; margin-bottom: 6px; }
+  .module-desc { font-size: 12px; color: #6b7280; line-height: 1.55; margin-bottom: 12px; }
+  .module-footer { display: flex; align-items: center; justify-content: space-between; }
+  .module-tag {
+    font-size: 11px;
+    padding: 3px 9px;
+    border-radius: 6px;
+    font-weight: 600;
+  }
+  .tag-inprogress { background: #fef3c7; color: #92400e; }
+  .tag-complete { background: #d1fae5; color: #065f46; }
+  .tag-locked { background: #f3f4f6; color: #9ca3af; }
+  .module-duration { font-size: 11px; color: #9ca3af; }
+  .progress-bar-wrap { height: 4px; background: #f3f4f6; border-radius: 2px; margin-top: 10px; }
+  .progress-bar-fill { height: 100%; border-radius: 2px; background: #4caf80; transition: width 0.4s; }
+  .status-inprogress .progress-bar-fill { background: #f59e0b; }
+
+  /* ── Detail panel ── */
+  .detail-panel {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    overflow: hidden;
+    margin-top: 14px;
+    display: none;
+    animation: slideIn 0.2s ease;
+  }
+  @keyframes slideIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
+  .detail-panel.open { display: block; }
+
+  .detail-header {
+    background: #1a3a2a;
+    padding: 22px 28px;
+    color: #fff;
+  }
+  .detail-header h2 { font-size: 18px; font-weight: 600; margin-bottom: 4px; }
+  .detail-header p { font-size: 13px; color: rgba(255,255,255,0.6); max-width: 500px; }
+
+  .detail-body { padding: 22px 28px; }
+  .detail-sub { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; color: #9ca3af; margin-bottom: 10px; }
+
+  .section-list { list-style: none; }
+  .section-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 13px 0;
+    border-bottom: 1px solid #f3f4f6;
+  }
+  .section-item:last-child { border-bottom: none; }
+  .check-circle {
+    width: 24px; height: 24px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; flex-shrink: 0; margin-top: 1px;
+    border: 1.5px solid #d1d5db;
+    color: #d1d5db;
+    font-weight: 700;
+  }
+  .check-circle.done { background: #4caf80; border-color: #4caf80; color: #fff; }
+  .section-item .item-title { font-size: 14px; font-weight: 600; color: #1a1a1a; margin-bottom: 2px; }
+  .section-item .item-sub { font-size: 12px; color: #6b7280; }
+
+  .detail-actions { margin-top: 18px; display: flex; gap: 10px; align-items: center; }
+  .btn-primary {
+    padding: 10px 22px;
+    background: #1a3a2a;
+    color: #fff;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: background 0.15s;
+  }
+  .btn-primary:hover { background: #0f2318; }
+  .btn-secondary {
+    padding: 10px 18px;
+    background: #fff;
+    color: #374151;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    border: 1px solid #d1d5db;
+    transition: background 0.15s;
+  }
+  .btn-secondary:hover { background: #f9fafb; }
+
+  /* ── Resources ── */
+  .resources-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+  @media (max-width: 640px) { .resources-grid { grid-template-columns: 1fr 1fr; } }
+  .resource-card {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 16px 18px;
+    cursor: pointer;
+    transition: border-color 0.15s;
+    text-decoration: none;
+    display: block;
+  }
+  .resource-card:hover { border-color: #9ca3af; }
+  .resource-icon { font-size: 22px; margin-bottom: 8px; }
+  .resource-name { font-size: 13px; font-weight: 600; color: #1a1a1a; }
+  .resource-sub { font-size: 11px; color: #9ca3af; margin-top: 3px; }
+
+  /* ── Footer ── */
+  .footer {
+    background: #1a3a2a;
+    color: rgba(255,255,255,0.45);
+    text-align: center;
+    font-size: 12px;
+    padding: 18px;
+    margin-top: 32px;
+  }
+  .footer strong { color: rgba(255,255,255,0.7); }
+</style>
+</head>
+<body>
+
+<!-- Top Navigation -->
+<nav class="topbar">
+  <div class="topbar-brand">
+    <div class="topbar-logo">BI</div>
+    <div>
+      <div class="topbar-name">Builders Insulation</div>
+      <div class="topbar-sub">Employee Training Portal</div>
+    </div>
+  </div>
+  <div class="topbar-nav">
+    <a href="#" class="active">Home</a>
+    <a href="#">My Training</a>
+    <a href="#">Resources</a>
+    <a href="#">Admin</a>
+  </div>
+  <div class="topbar-user">
+    <div class="user-label">
+      <div class="name">New Employee</div>
+      <div class="role">Onboarding</div>
+    </div>
+    <div class="avatar">NE</div>
+  </div>
+</nav>
+
+<!-- Hero -->
+<div class="hero">
+  <div class="hero-inner">
+    <div class="hero-label">New Employee Onboarding</div>
+    <h1>Welcome to Builders Insulation</h1>
+    <p>Complete your required training modules to get started. Safety is the foundation of everything we do — finish Module 1 first.</p>
+    <div class="hero-stats">
+      <div class="stat-pill">
+        <div class="num" id="completed-count">0/6</div>
+        <div class="lbl">Modules complete</div>
+      </div>
+      <div class="stat-pill">
+        <div class="num" id="pct-complete">0%</div>
+        <div class="lbl">Overall progress</div>
+      </div>
+      <div class="stat-pill">
+        <div class="num">~4 hrs</div>
+        <div class="lbl">Estimated remaining</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Main Content -->
+<div class="main">
+
+  <div class="alert-bar">
+    <div class="alert-dot"></div>
+    Module 1 is required before other modules unlock. Click a module card to view its sections.
+  </div>
+
+  <div class="section-title" style="margin-top:28px;">Training modules</div>
+
+  <div class="module-grid" id="module-grid"></div>
+
+  <div class="detail-panel" id="detail-panel"></div>
+
+  <div class="section-title">Quick resources</div>
+  <div class="resources-grid">
+    <a class="resource-card" href="#">
+      <div class="resource-icon">📋</div>
+      <div class="resource-name">Employee Handbook</div>
+      <div class="resource-sub">Policies &amp; procedures</div>
+    </a>
+    <a class="resource-card" href="#">
+      <div class="resource-icon">🦺</div>
+      <div class="resource-name">Safety Data Sheets</div>
+      <div class="resource-sub">SDS for all materials</div>
+    </a>
+    <a class="resource-card" href="#">
+      <div class="resource-icon">📞</div>
+      <div class="resource-name">Emergency Contacts</div>
+      <div class="resource-sub">Branch &amp; safety leads</div>
+    </a>
+    <a class="resource-card" href="#">
+      <div class="resource-icon">🚛</div>
+      <div class="resource-name">Pre-Trip Inspection Form</div>
+      <div class="resource-sub">Daily vehicle check</div>
+    </a>
+    <a class="resource-card" href="#">
+      <div class="resource-icon">🏗️</div>
+      <div class="resource-name">Jobsite Checklist</div>
+      <div class="resource-sub">Setup &amp; closeout</div>
+    </a>
+    <a class="resource-card" href="#">
+      <div class="resource-icon">📝</div>
+      <div class="resource-name">Incident Report Form</div>
+      <div class="resource-sub">Injury &amp; near-miss</div>
+    </a>
+  </div>
+
+</div>
+
+<div class="footer">
+  <strong>Builders Insulation</strong> &mdash; Employee Training Portal &mdash; For internal use only
+</div>
+
+<script>
+const modules = [
+  {
+    id: "mod1",
+    num: "Module 1",
+    name: "Orientation & Safety Foundations",
+    desc: "Company overview, org structure, workplace expectations, and core safety fundamentals.",
+    duration: "~45 min",
+    status: "inprogress",
+    progress: 60,
+    intro: "Introduces Builders Insulation, establishes workplace expectations, and reinforces safety from day one.",
+    sections: [
+      { title: "Welcome to Builders Insulation", sub: "Company overview, our work, and your role in it", done: true },
+      { title: "Organizational structure", sub: "Corporate, branch, and support roles explained", done: true },
+      { title: "Workplace expectations", sub: "Conduct, communication, and professional standards", done: false },
+      { title: "Safety fundamentals", sub: "PPE, hazard awareness, lifting techniques, and reporting", done: false },
+      { title: "Fleet & driving responsibilities", sub: "Vehicle policies, pre-trip inspections, and phone rules", done: false },
+      { title: "Jobsite conduct", sub: "Worksite cleanliness, trade relations, and professionalism", done: false }
+    ]
+  },
+  {
+    id: "mod2",
+    num: "Module 2",
+    name: "PPE & Hazard Recognition",
+    desc: "Required protective equipment, jobsite hazard identification, and reporting protocols.",
+    duration: "~30 min",
+    status: "locked",
+    progress: 0,
+    intro: "Covers required personal protective equipment and how to identify and report jobsite hazards.",
+    sections: [
+      { title: "Required PPE overview", sub: "Hard hats, gloves, respirators, and safety glasses", done: false },
+      { title: "When and how to use PPE", sub: "Task-specific requirements and fit checks", done: false },
+      { title: "Hazard identification", sub: "Common construction and insulation-specific hazards", done: false },
+      { title: "Reporting unsafe conditions", sub: "Who to contact and how to document incidents", done: false }
+    ]
+  },
+  {
+    id: "mod3",
+    num: "Module 3",
+    name: "Fall Protection & Ladder Safety",
+    desc: "Ladder setup, fall arrest systems, working at height, and inspection procedures.",
+    duration: "~40 min",
+    status: "locked",
+    progress: 0,
+    intro: "Covers ladder setup, fall arrest systems, and safe procedures for all work at height.",
+    sections: [
+      { title: "Ladder types and selection", sub: "Extension, step, and platform ladders", done: false },
+      { title: "Ladder setup & inspection", sub: "Angle, footing, and pre-use safety checks", done: false },
+      { title: "Fall arrest systems", sub: "Harnesses, lanyards, and anchor point requirements", done: false },
+      { title: "Working at height rules", sub: "Three-point contact and prohibited behaviors", done: false }
+    ]
+  },
+  {
+    id: "mod4",
+    num: "Module 4",
+    name: "Fleet & Vehicle Operations",
+    desc: "Safe driving practices, pre-trip inspections, phone policies, and accident reporting.",
+    duration: "~30 min",
+    status: "locked",
+    progress: 0,
+    intro: "Safe driving and vehicle care standards for all employees who operate company vehicles.",
+    sections: [
+      { title: "Safe vehicle operation", sub: "Driving rules for company trucks and vans", done: false },
+      { title: "Daily pre-trip inspection", sub: "Walk-around checklist and documentation", done: false },
+      { title: "Phone and distraction policy", sub: "Hands-free requirements while driving", done: false },
+      { title: "Accident & incident reporting", sub: "Steps to follow immediately after an incident", done: false }
+    ]
+  },
+  {
+    id: "mod5",
+    num: "Module 5",
+    name: "Jobsite Conduct & Quality Standards",
+    desc: "Professional conduct, worksite cleanliness, trade coordination, and quality expectations.",
+    duration: "~30 min",
+    status: "locked",
+    progress: 0,
+    intro: "How to represent Builders Insulation professionally on every jobsite, every day.",
+    sections: [
+      { title: "Professional conduct on site", sub: "Dress code, language, and builder interactions", done: false },
+      { title: "Worksite cleanliness", sub: "Cleanup standards and proper waste disposal", done: false },
+      { title: "Protecting finished work", sub: "Preventing damage to other trades' completed work", done: false },
+      { title: "Quality workmanship expectations", sub: "Installation standards that represent the company", done: false }
+    ]
+  },
+  {
+    id: "mod6",
+    num: "Module 6",
+    name: "Tools, Equipment & Materials",
+    desc: "Proper use, care, and storage of insulation tools, materials, and warehouse logistics.",
+    duration: "~35 min",
+    status: "locked",
+    progress: 0,
+    intro: "Proper handling, maintenance, and care of all tools and materials used on the job.",
+    sections: [
+      { title: "Insulation tools overview", sub: "Blowers, knives, staple guns, and specialty tools", done: false },
+      { title: "Tool care and inspection", sub: "Daily checks, cleaning, and damage reporting", done: false },
+      { title: "Material handling", sub: "Safe loading, unloading, and on-site storage", done: false },
+      { title: "Warehouse procedures", sub: "Inventory tracking, sign-out, and return processes", done: false }
+    ]
+  }
+];
+
+let activeModule = null;
+
+function tagClass(status) {
+  if (status === "inprogress") return "tag-inprogress";
+  if (status === "complete") return "tag-complete";
+  return "tag-locked";
+}
+function tagLabel(status) {
+  if (status === "inprogress") return "In Progress";
+  if (status === "complete") return "Complete";
+  return "Locked";
+}
+
+function renderModules() {
+  const grid = document.getElementById("module-grid");
+  grid.innerHTML = modules.map(m => `
+    <div class="module-card status-${m.status} ${activeModule === m.id ? 'selected' : ''}" onclick="showDetail('${m.id}')">
+      <div class="module-card-accent"></div>
+      <div class="module-num">${m.num}</div>
+      <div class="module-name">${m.name}</div>
+      <div class="module-desc">${m.desc}</div>
+      <div class="module-footer">
+        <span class="module-tag ${tagClass(m.status)}">${tagLabel(m.status)}</span>
+        <span class="module-duration">${m.duration}</span>
+      </div>
+      <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:${m.progress}%"></div></div>
+    </div>
+  `).join("");
+}
+
+function showDetail(id) {
+  activeModule = activeModule === id ? null : id;
+  renderModules();
+  const panel = document.getElementById("detail-panel");
+  if (!activeModule) { panel.classList.remove("open"); return; }
+  const m = modules.find(x => x.id === id);
+  const secs = m.sections.map(s => `
+    <li class="section-item">
+      <div class="check-circle ${s.done ? 'done' : ''}">✓</div>
+      <div>
+        <div class="item-title">${s.title}</div>
+        <div class="item-sub">${s.sub}</div>
+      </div>
+    </li>
+  `).join("");
+  panel.innerHTML = `
+    <div class="detail-header">
+      <h2>${m.name}</h2>
+      <p>${m.intro}</p>
+    </div>
+    <div class="detail-body">
+      <div class="detail-sub">Sections in this module</div>
+      <ul class="section-list">${secs}</ul>
+      <div class="detail-actions">
+        <button class="btn-primary" onclick="alert('This would launch the module in your LMS or SharePoint page.')">
+          ${m.status === 'inprogress' ? 'Continue module' : m.status === 'complete' ? 'Review module' : 'Module locked'}
+        </button>
+        <button class="btn-secondary" onclick="document.getElementById('detail-panel').classList.remove('open'); activeModule=null; renderModules();">Close</button>
+      </div>
+    </div>
+  `;
+  panel.classList.add("open");
+  setTimeout(() => panel.scrollIntoView({ behavior: "smooth", block: "nearest" }), 50);
+}
+
+function updateStats() {
+  const complete = modules.filter(m => m.status === "complete").length;
+  const pct = Math.round((complete / modules.length) * 100);
+  document.getElementById("completed-count").textContent = complete + "/" + modules.length;
+  document.getElementById("pct-complete").textContent = pct + "%";
+}
+
+renderModules();
+updateStats();
+</script>
+</body>
+</html>
